@@ -2,20 +2,24 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import clsx from 'clsx'
-import { amazonUrl, coverUrl, myList, PRICES_CHECKED, suggestions, type Comic, type Taste, type Verdict } from './data'
+import { amazonUrl, coverUrl, marvel, myList, PRICES_CHECKED, suggestions, type Comic, type Taste, type Verdict } from './data'
 
-type Tab = 'list' | 'suggestions'
-const TABS: { key: Tab; label: string; items: Comic[] }[] = [
-  { key: 'list', label: 'My list', items: myList },
-  { key: 'suggestions', label: 'Suggestions', items: suggestions },
+type Tab = 'list' | 'suggestions' | 'marvel'
+const TABS: { key: Tab; label: string; items: Comic[]; intro: string }[] = [
+  { key: 'list', label: 'My list', items: myList, intro: 'Everything you picked.' },
+  { key: 'suggestions', label: 'Suggestions', items: suggestions, intro: 'Not on your list yet, but they suit your taste.' },
+  { key: 'marvel', label: 'Marvel', items: marvel, intro: 'The stories behind the MCU, and some that beat it.' },
 ]
-const TASTES: (Taste | 'All')[] = ['All', 'Flash', 'Arrow', 'Dark Knight', 'Other DC']
+const TASTES: (Taste | 'All')[] = ['All', 'Flash', 'Arrow', 'Dark Knight', 'Other DC', 'Spider-Man', 'Captain America', 'Iron Man', 'Ant-Man', 'Avengers']
 
-const TASTE_COLOR: Record<Taste, string> = { Flash: 'bg-flash', Arrow: 'bg-arrow', 'Dark Knight': 'bg-knight', 'Other DC': 'bg-ink' }
+const TASTE_COLOR: Record<Taste, string> = {
+  Flash: 'bg-flash', Arrow: 'bg-arrow', 'Dark Knight': 'bg-knight', 'Other DC': 'bg-ink',
+  'Spider-Man': 'bg-flash', 'Captain America': 'bg-knight', 'Iron Man': 'bg-bolt', 'Ant-Man': 'bg-arrow', Avengers: 'bg-ink',
+}
 const VERDICT_STYLE: Record<Verdict, string> = { Buy: 'bg-bolt text-ink', Maybe: 'bg-white text-ink', Skip: 'bg-ink text-white' }
 
 const usd = (n: number) => `$${n.toFixed(2)}`
-const tabFromHash = (): Tab => (window.location.hash === '#suggestions' ? 'suggestions' : 'list')
+const tabFromHash = (): Tab => TABS.find((t) => `#${t.key}` === window.location.hash)?.key ?? 'list'
 
 export function ComicsPage() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
@@ -28,7 +32,7 @@ export function ComicsPage() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const { items } = TABS.find((t) => t.key === tab)!
+  const { items, intro } = TABS.find((t) => t.key === tab)!
   const ranked = items.map((comic, i) => ({ comic, rank: i + 1 }))
   const shown = ranked
     .filter(({ comic }) => taste === 'All' || comic.taste === taste)
@@ -46,11 +50,11 @@ export function ComicsPage() {
                 My comics, <span className="text-flash">ranked.</span>
               </h1>
               <p className="mt-5 max-w-lg text-lg font-medium text-ink/80">
-                Sorted for a fan of The Flash seasons 1–3, Arrow seasons 1–5 and the Dark Knight trilogy.
+                Sorted for a fan of The Flash seasons 1–3, Arrow seasons 1–5, the Dark Knight trilogy and the MCU.
               </p>
             </div>
             <div className="flex justify-center pb-4 pt-2" aria-hidden>
-              {myList.slice(0, 3).map((c, i) => (
+              {items.slice(0, 3).map((c, i) => (
                 <motion.img
                   key={c.isbn}
                   src={coverUrl(c.isbn)}
@@ -74,7 +78,7 @@ export function ComicsPage() {
                   key={t.key}
                   href={`#${t.key}`}
                   aria-current={tab === t.key ? 'page' : undefined}
-                  className={clsx('border-2 border-ink px-4 py-2 text-sm font-bold transition-colors', tab === t.key ? 'bg-flash text-white' : 'bg-white hover:bg-bolt')}
+                  className={clsx('border-2 border-ink px-2.5 py-2 sm:px-4 text-sm font-bold transition-colors', tab === t.key ? 'bg-flash text-white' : 'bg-white hover:bg-bolt')}
                 >
                   {t.label} ({t.items.length})
                 </a>
@@ -89,8 +93,7 @@ export function ComicsPage() {
 
         <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
           <p className="mb-5 text-ink/70">
-            {tab === 'list' ? 'Everything you picked. ' : 'Not on your list yet, but they suit your taste. '}
-            The {buys.length} marked Buy come to <b className="text-ink">{usd(buys.reduce((t, c) => t + c.price, 0))}</b> at list price.
+            {intro} The {buys.length} marked Buy come to <b className="text-ink">{usd(buys.reduce((t, c) => t + c.price, 0))}</b> at list price.
           </p>
           <ol className="grid gap-5 lg:grid-cols-2">
             <AnimatePresence mode="popLayout" initial={false}>
