@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Star } from 'lucide-react'
 import clsx from 'clsx'
-import { amazonUrl, coverUrl, marvel, myList, PRICES_CHECKED, suggestions, type Comic, type Taste, type Verdict } from './data'
+import { amazonUrl, comedy, coverUrl, marvel, myList, PRICES_CHECKED, suggestions, type Comic, type Taste, type Verdict } from './data'
 
-type Tab = 'list' | 'suggestions' | 'marvel'
+type Tab = 'list' | 'suggestions' | 'marvel' | 'comedy'
+type Sort = 'fit' | 'rating' | 'price'
 const TABS: { key: Tab; label: string; items: Comic[]; intro: string }[] = [
   { key: 'list', label: 'My list', items: myList, intro: 'Everything you picked.' },
   { key: 'suggestions', label: 'Suggestions', items: suggestions, intro: 'Not on your list yet, but they suit your taste.' },
   { key: 'marvel', label: 'Marvel', items: marvel, intro: 'The stories behind the MCU, and some that beat it.' },
+  { key: 'comedy', label: 'Adult comedy', items: comedy, intro: 'Funny books for grown-ups, nearly all rated above 4 out of 5 on Goodreads.' },
 ]
-const TASTES: (Taste | 'All')[] = ['All', 'Flash', 'Arrow', 'Dark Knight', 'Other DC', 'Spider-Man', 'Captain America', 'Iron Man', 'Ant-Man', 'Avengers']
+const TASTES: (Taste | 'All')[] = ['All', 'Flash', 'Arrow', 'Dark Knight', 'Other DC', 'Spider-Man', 'Captain America', 'Iron Man', 'Ant-Man', 'Avengers', 'Superhero comedy', 'Crime and horror', 'Fantasy and sci-fi', 'Satire', 'Everyday life']
 
 const TASTE_COLOR: Record<Taste, string> = {
   Flash: 'bg-flash', Arrow: 'bg-arrow', 'Dark Knight': 'bg-knight', 'Other DC': 'bg-ink',
   'Spider-Man': 'bg-flash', 'Captain America': 'bg-knight', 'Iron Man': 'bg-bolt', 'Ant-Man': 'bg-arrow', Avengers: 'bg-ink',
+  'Superhero comedy': 'bg-flash', 'Crime and horror': 'bg-ink', 'Fantasy and sci-fi': 'bg-knight', Satire: 'bg-bolt', 'Everyday life': 'bg-arrow',
 }
 const VERDICT_STYLE: Record<Verdict, string> = { Buy: 'bg-bolt text-ink', Maybe: 'bg-white text-ink', Skip: 'bg-ink text-white' }
 
@@ -24,10 +27,10 @@ const tabFromHash = (): Tab => TABS.find((t) => `#${t.key}` === window.location.
 export function ComicsPage() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [taste, setTaste] = useState<Taste | 'All'>('All')
-  const [sort, setSort] = useState<'fit' | 'price'>('fit')
+  const [sort, setSort] = useState<Sort>('fit')
 
   useEffect(() => {
-    const onHash = () => { setTab(tabFromHash()); setTaste('All') }
+    const onHash = () => { setTab(tabFromHash()); setTaste('All'); setSort('fit') }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -36,7 +39,11 @@ export function ComicsPage() {
   const ranked = items.map((comic, i) => ({ comic, rank: i + 1 }))
   const shown = ranked
     .filter(({ comic }) => taste === 'All' || comic.taste === taste)
-    .sort((a, b) => (sort === 'price' ? a.comic.price - b.comic.price || a.rank - b.rank : a.rank - b.rank))
+    .sort((a, b) => {
+      if (sort === 'price') return a.comic.price - b.comic.price || a.rank - b.rank
+      if (sort === 'rating') return (b.comic.rating?.score ?? 0) - (a.comic.rating?.score ?? 0) || a.rank - b.rank
+      return a.rank - b.rank
+    })
   const buys = items.filter((c) => c.verdict === 'Buy')
 
   return (
@@ -72,7 +79,7 @@ export function ComicsPage() {
 
         <div className="sticky top-0 z-30 border-b-2 border-ink bg-paper">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <nav className="flex gap-2" aria-label="Comic lists">
+            <nav className="flex flex-wrap gap-2" aria-label="Comic lists">
               {TABS.map((t) => (
                 <a
                   key={t.key}
@@ -86,7 +93,7 @@ export function ComicsPage() {
             </nav>
             <div className="flex gap-2">
               <Select label="Show" value={taste} onChange={(v) => setTaste(v as Taste | 'All')} options={TASTES.filter((t) => t === 'All' || items.some((c) => c.taste === t)).map((t) => [t, t])} />
-              <Select label="Sort" value={sort} onChange={(v) => setSort(v as 'fit' | 'price')} options={[['fit', 'Best fit'], ['price', 'Lowest price']]} />
+              <Select label="Sort" value={sort} onChange={(v) => setSort(v as Sort)} options={[['fit', 'Best fit'], ...(items.some((c) => c.rating) ? [['rating', 'Highest rated']] : []), ['price', 'Lowest price']]} />
             </div>
           </div>
         </div>
@@ -104,7 +111,7 @@ export function ComicsPage() {
           </ol>
           <footer className="mt-12 max-w-3xl border-t-2 border-ink pt-5 text-sm leading-relaxed text-ink/65">
             Prices are US list prices, checked {PRICES_CHECKED}. Amazon’s price changes often and may be lower. Fit scores are a personal-taste
-            opinion, not customer ratings. Compact editions have smaller pages and smaller lettering. Covers are from Penguin Random House.
+            opinion, not customer ratings. Goodreads averages were checked the same day. Compact editions have smaller pages and smaller lettering. Covers are from Penguin Random House.
           </footer>
         </main>
       </div>
@@ -133,8 +140,16 @@ function ComicCard({ comic: c, rank }: { comic: Comic; rank: number }) {
         </div>
         <h2 className={clsx('mt-2 font-extrabold leading-tight tracking-tight', top ? 'text-2xl sm:text-4xl' : 'text-xl')}>{c.title}</h2>
         <p className="mt-1 text-sm text-ink/60">{c.creators}. {c.format}.</p>
+        {c.rating && (
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
+            <Star className="size-4 fill-bolt" aria-hidden />
+            <b>{c.rating.score.toFixed(2)} out of 5</b>
+            <span className="text-ink/60">from {c.rating.count.toLocaleString('en-US')} Goodreads ratings</span>
+          </p>
+        )}
         <p className={clsx('mt-3 max-w-prose leading-snug', top && 'sm:text-lg')}>{c.why}</p>
         {c.note && <p className="mt-2 text-sm font-semibold text-flash">{c.note}</p>}
+        {c.content && <p className="mt-2 text-sm"><span className="text-ink/60">Content:</span> {c.content}</p>}
         <p className="mt-3 text-sm"><span className="text-ink/60">Closest to:</span> <b>{c.like}</b></p>
         <div className="mt-3 flex items-center gap-3 text-sm font-bold">
           <div className="h-3 flex-1 border-2 border-ink bg-paper"><div className={clsx('h-full', TASTE_COLOR[c.taste])} style={{ width: `${c.fit}%` }} /></div>

@@ -1,4 +1,5 @@
 export type Taste = 'Flash' | 'Arrow' | 'Dark Knight' | 'Other DC' | 'Spider-Man' | 'Captain America' | 'Iron Man' | 'Ant-Man' | 'Avengers'
+  | 'Superhero comedy' | 'Crime and horror' | 'Fantasy and sci-fi' | 'Satire' | 'Everyday life'
 export type Verdict = 'Buy' | 'Maybe' | 'Skip'
 
 export interface Comic {
@@ -15,6 +16,10 @@ export interface Comic {
   like: string
   why: string
   note?: string
+  /** Goodreads average and number of ratings */
+  rating?: { score: number; count: number }
+  /** What makes it adult, or how mild it is */
+  content?: string
 }
 
 export const PRICES_CHECKED = '22 December 2026'
@@ -191,5 +196,135 @@ export const marvel = rankByFit([
     isbn: '9781302950651', title: 'Ant-Man: The Saga of Scott Lang', creators: 'Mark Waid, Leah Williams, Zeb Wells and others', format: 'Paperback, about 336 pages', price: 39.99,
     fit: 62, taste: 'Ant-Man', verdict: 'Maybe', like: 'Ant-Man and the Wasp',
     why: 'Several short Scott Lang adventures, some with the Wasp. Light fun, but uneven. Get The Astonishing Ant-Man first.',
+  },
+])
+
+/** Ratings are Goodreads averages, checked on PRICES_CHECKED. */
+export const comedy = rankByFit([
+  {
+    isbn: '9781401240455', title: 'Preacher Book One', creators: 'Garth Ennis, Steve Dillon', format: 'Paperback, 352 pages', price: 19.99,
+    fit: 96, taste: 'Crime and horror', verdict: 'Buy', like: 'A brutal road movie with filthy jokes',
+    why: 'A Texas preacher gains a voice nobody can disobey and sets out to find God, who has quit. He travels with his gun-toting ex and a hard-drinking Irish vampire. Very dark and very funny.',
+    note: 'First of six books.',
+    rating: { score: 4.37, count: 10962 }, content: 'Adults only: gore, sex, swearing and religious jokes.',
+  },
+  {
+    isbn: '9781302932220', title: 'Hawkeye: The Saga of Barton and Bishop', creators: 'Matt Fraction, David Aja', format: 'Paperback, 552 pages', price: 44.99,
+    fit: 95, taste: 'Superhero comedy', verdict: 'Buy', like: 'The Hawkeye series on Disney+',
+    why: 'What Clint Barton does on his days off: feud with tracksuit gangsters, adopt a dog and get beaten up a lot, while Kate Bishop outshines him. An archer, a mystery and dry jokes.',
+    note: 'The whole run in one book.',
+    rating: { score: 4.48, count: 3676 }, content: 'Milder: some violence and bleeped swearing.',
+  },
+  {
+    isbn: '9781302968939', title: 'The Superior Foes of Spider-Man', creators: 'Nick Spencer, Steve Lieber', format: 'Paperback, 376 pages', price: 24.99,
+    fit: 94, taste: 'Superhero comedy', verdict: 'Buy', like: 'A heist film where everyone is useless',
+    why: 'Boomerang leads a “Sinister Six” that has only five members, and he’s lying to all of them. Small-time villains bungle one big score. Spider-Man hardly appears, and you won’t miss him.',
+    note: 'All 17 issues, reprinted in June 2026. The rating is for the earlier omnibus.',
+    rating: { score: 4.33, count: 552 }, content: 'Milder: crime and crude jokes.',
+  },
+  {
+    isbn: '9781607062936', title: 'Chew: The Omnivore Edition Vol. 1', creators: 'John Layman, Rob Guillory', format: 'Hardcover, 264 pages', price: 34.99,
+    fit: 93, taste: 'Crime and horror', verdict: 'Buy', like: 'A Flash case of the week, but disgusting',
+    why: 'Detective Tony Chu gets psychic visions from whatever he eats, including murder victims. Chicken is illegal and the food police run the country. A clever mystery with a sick sense of humour.',
+    note: 'First of six hardcovers.',
+    rating: { score: 4.23, count: 3622 }, content: 'Adults only: cannibalism, gore and swearing.',
+  },
+  {
+    isbn: '9781524108595', title: 'The Boys Omnibus Vol. 1', creators: 'Garth Ennis, Darick Robertson', format: 'Paperback, about 350 pages', price: 29.99,
+    fit: 92, taste: 'Superhero comedy', verdict: 'Buy', like: 'The Boys on Prime Video',
+    why: 'Superheroes are spoiled, corrupt celebrities, and Billy Butcher’s crew keeps them in line. Nastier and cruder than the show, with a plot that goes its own way.',
+    note: 'First of six books. It’s the only one here rated below 4, and some of its shock humour has aged badly.',
+    rating: { score: 3.96, count: 9026 }, content: 'Adults only: extreme gore, sex and sexual violence.',
+  },
+  {
+    isbn: '9781302964511', title: 'Deadpool: In Wade We Trust', creators: 'Brian Posehn, Gerry Duggan, Tony Moore', format: 'Paperback, 440 pages', price: 44.99,
+    fit: 91, taste: 'Superhero comedy', verdict: 'Buy', like: 'The Deadpool films',
+    why: 'Zombie US presidents rise from the grave and Deadpool is hired to put them down. It starts silly, then turns surprisingly sad when Wade’s past catches up with him.',
+    note: 'The rating is for an earlier collection of the same run.',
+    rating: { score: 4.09, count: 189 }, content: 'Adult humour, with heavy cartoon gore.',
+  },
+  {
+    isbn: '9781534397729', title: 'I Hate Fairyland Compendium One', creators: 'Skottie Young', format: 'Paperback, 560 pages', price: 34.99,
+    fit: 89, taste: 'Fantasy and sci-fi', verdict: 'Buy', like: 'Alice in Wonderland with an axe',
+    why: 'Gertrude was pulled into a magical land at age six. Almost 30 years later she’s still stuck there, still looks six, and is murdering her way to the exit. Pure cartoon chaos.',
+    note: 'Issues 1–20 in one book.',
+    rating: { score: 4.19, count: 298 }, content: 'Adults only: constant cartoon gore, with silly made-up swearing.',
+  },
+  {
+    isbn: '9781534370548', title: 'Saga Vol. 1 (New Edition)', creators: 'Brian K. Vaughan, Fiona Staples', format: '6×9 paperback, 160 pages', price: 9.99,
+    fit: 88, taste: 'Fantasy and sci-fi', verdict: 'Buy', like: 'Guardians of the Galaxy for adults',
+    why: 'Two soldiers from opposite sides of a galactic war fall in love, have a baby and run. More of an epic with great jokes than a straight comedy, and one of the most loved comics of this century.',
+    note: 'A long series that is still unfinished. The rating is for the original edition.',
+    rating: { score: 4.14, count: 374657 }, content: 'Adults only: nudity, sex, violence and swearing.',
+  },
+  {
+    isbn: '9781506746876', title: 'The Goon: Bunch of Old Crap Vol. 1', creators: 'Eric Powell', format: 'Paperback, 496 pages', price: 34.99,
+    fit: 86, taste: 'Crime and horror', verdict: 'Buy', like: 'A gangster film full of zombies',
+    why: 'A huge mob enforcer and his foul-mouthed sidekick Franky protect their town from a zombie gang. Slapstick, monsters and lovely painted art, with real sadness underneath.',
+    note: 'The rating is for the earlier printing.',
+    rating: { score: 4.26, count: 299 }, content: 'Adult humour: violence, crude jokes and horror.',
+  },
+  {
+    isbn: '9781779520401', title: 'Harley Quinn: The Eat. Bang! Kill. Tour', creators: 'Tee Franklin, Max Sarin', format: 'Paperback, 144 pages', price: 19.99,
+    fit: 84, taste: 'Superhero comedy', verdict: 'Buy', like: 'The animated Harley Quinn series',
+    why: 'Harley and Poison Ivy go on a wild road trip with Commissioner Gordon chasing them. It has the voice of the show and picks up right after season 2.',
+    note: 'Watch the first two seasons first.',
+    rating: { score: 4.2, count: 1375 }, content: 'Adult humour: swearing, innuendo and violence.',
+  },
+  {
+    isbn: '9780785198390', title: 'Nextwave: Agents of H.A.T.E.', creators: 'Warren Ellis, Stuart Immonen', format: 'Paperback, about 300 pages', price: 34.99,
+    fit: 82, taste: 'Superhero comedy', verdict: 'Maybe', like: 'The Avengers with no budget or manners',
+    why: 'Five forgotten heroes find out that terrorists fund their own agency, so they steal its ship and blow things up. Fast, absurd and only 12 issues long.',
+    note: 'A 2015 collection, so new copies may be hard to find.',
+    rating: { score: 4.19, count: 1795 }, content: 'Milder: explosions and crude jokes.',
+  },
+  {
+    isbn: '9781607069454', title: 'Rat Queens Vol. 1: Sass and Sorcery', creators: 'Kurtis J. Wiebe, Roc Upchurch', format: 'Paperback, 128 pages', price: 9.99,
+    fit: 80, taste: 'Fantasy and sci-fi', verdict: 'Maybe', like: 'A rowdy Dungeons & Dragons night',
+    why: 'Four hard-drinking women-for-hire kill monsters, start bar fights and find out that someone wants them dead. Cheap and a lot of fun.',
+    note: 'The early volumes are the best ones.',
+    rating: { score: 4.07, count: 46077 }, content: 'Adults only: gore, drugs, sex and swearing.',
+  },
+  {
+    isbn: '9781620100004', title: 'Scott Pilgrim Vol. 1: Precious Little Life', creators: 'Bryan Lee O’Malley', format: 'Colour hardcover, 192 pages', price: 24.99,
+    fit: 79, taste: 'Everyday life', verdict: 'Maybe', like: 'Scott Pilgrim vs. the World',
+    why: 'A lazy bassist in Toronto must fight his new girlfriend’s seven evil exes, video-game style. Quick jokes, and it’s smarter about bad boyfriends than it first looks.',
+    note: 'First of six books. The $14.99 black-and-white paperback is cheaper. The rating covers that edition.',
+    rating: { score: 4.19, count: 223996 }, content: 'Milder: dating, drinking and cartoon fights.',
+  },
+  {
+    isbn: '9781779514974', title: 'The Flintstones: The Deluxe Edition', creators: 'Mark Russell, Steve Pugh', format: 'Hardcover, 368 pages', price: 49.99,
+    fit: 78, taste: 'Satire', verdict: 'Maybe', like: 'The Simpsons at its sharpest',
+    why: 'Fred is a war veteran with doubts, and Bedrock is learning about consumerism, religion and marriage. It sounds like a joke, but it’s one of the smartest satires DC has published.',
+    note: 'The complete series.',
+    rating: { score: 4.28, count: 543 }, content: 'Milder: grown-up themes, with little gore.',
+  },
+  {
+    isbn: '9781451666175', title: 'Hyperbole and a Half', creators: 'Allie Brosh', format: 'Paperback, 384 pages', price: 22.00,
+    fit: 75, taste: 'Everyday life', verdict: 'Maybe', like: 'A very funny friend telling stories',
+    why: 'True stories about bad dogs, childhood cake theft and avoiding adult life, in deliberately terrible drawings. The chapters on depression are famous for good reason.',
+    note: 'Illustrated essays, not a regular comic.',
+    rating: { score: 4.17, count: 219751 }, content: 'Swearing, and frank talk about depression.',
+  },
+  {
+    isbn: '9781974709403', title: 'The Way of the Househusband Vol. 1', creators: 'Kousuke Oono', format: 'Manga, 160 pages', price: 12.99,
+    fit: 74, taste: 'Everyday life', verdict: 'Maybe', like: 'John Wick doing the laundry',
+    why: 'The most feared boss in the yakuza retires to cook, clean and hunt for supermarket deals. He treats every chore like a gang war. One joke, told brilliantly.',
+    note: 'First of a long series, but each chapter stands alone.',
+    rating: { score: 4.3, count: 32209 }, content: 'Milder: rated Teen Plus by its publisher.',
+  },
+  {
+    isbn: '9781799501879', title: 'Who Killed Jimmy Olsen? The Deluxe Edition', creators: 'Matt Fraction, Steve Lieber', format: 'Hardcover, 376 pages', price: 49.99,
+    fit: 70, taste: 'Superhero comedy', verdict: 'Maybe', like: 'DC at its silliest',
+    why: 'Someone tries to kill Superman’s best friend, so Jimmy fakes his death and investigates. Told out of order in tiny, ridiculous chapters. Clever, but expensive.',
+    note: 'The complete series. The rating is for the paperback.',
+    rating: { score: 4.05, count: 1257 }, content: 'Milder: silly violence.',
+  },
+  {
+    isbn: '9781684159598', title: 'Giant Days Library Edition Vol. 1', creators: 'John Allison, Lissa Treiman, Max Sarin', format: 'Hardcover, 256 pages', price: 29.99,
+    fit: 66, taste: 'Everyday life', verdict: 'Maybe', like: 'A good university sitcom',
+    why: 'Three very different friends survive their first year at Sheffield: flu, exams, bad romances and worse parties. Warm and very witty, but with no crime or capes.',
+    note: 'First of seven books.',
+    rating: { score: 4.28, count: 139 }, content: 'Milder: drinking, dating and some swearing.',
   },
 ])
